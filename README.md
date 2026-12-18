@@ -1,6 +1,6 @@
 # Nuketown
 
-A custom Survival map for Black Ops 7 Zombies on Paradox Junction, made for Kronos.
+A custom Survival map for Black Ops 7 Zombies on Paradox Junction, made for Kronos and inspired by Nuketown Zombies from Black Ops II.
 
 Start in the ruined neighborhood and watch the sky. Perk machines, the Arsenal, and Pack-a-Punch fall out of the mushroom cloud as the rounds go on.
 
