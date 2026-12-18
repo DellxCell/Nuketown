@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nuketown</title>
+<meta name="description" content="Perk machines, the Arsenal and Pack-a-Punch fall from the sky in the ruins of Paradox Junction.">
+<meta property="og:title" content="Nuketown 1.0">
+<meta property="og:description" content="Perk machines, the Arsenal and Pack-a-Punch fall from the sky in the ruins of Paradox Junction.">
+<meta property="og:image" content="https://raw.githubusercontent.com/DellxCell/Nuketown/main/Screenshots/pack-a-punch.jpg">
+<meta property="og:url" content="https://dellxcell.github.io/Nuketown/">
+<meta name="theme-color" content="#ef4444">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: the Kronos Plus page's single dark column: brand header, a highlight panel, feature columns, screenshots, get started. */
+:root {
+  color-scheme: dark;
+  --bg: #0d0f13;
+  --panel: #171a21;
+  --line: #262b35;
+  --text: #e9ecf1;
+  --muted: #9aa3b2;
+  --accent: #ef4444;
+  --accent-hi: #fca5a5;
+  --accent-rgb: 239, 68, 68;
+  --info: #6aa8ff;
+  --ok: #3ccf7f;
+  --display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 48px 40px;
+}
+main { max-width: 860px; margin: 0 auto; display: grid; gap: 40px; }
+header { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+h1 { font: 700 44px/1 var(--display); margin: 0; letter-spacing: .5px; text-wrap: balance; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+h1 .hl { color: var(--accent-hi); }
+h1 .ver { font: 600 14px var(--mono); color: var(--accent-hi); border: 1px solid rgba(var(--accent-rgb), .45); background: rgba(var(--accent-rgb), .1); padding: 3px 10px; border-radius: 999px; letter-spacing: 0; }
+.tag { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
+.promise { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.promise span { font: 500 12px var(--mono); padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
+.promise span::before { content: "\2713  "; color: var(--ok); }
+.cta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 16px; }
+a.get { font: 600 14px var(--body); color: #0b0710; text-decoration: none; background: linear-gradient(135deg, var(--accent-hi), var(--accent)); border-radius: 10px; padding: 10px 16px; }
+a.src { font: 500 14px var(--body); color: var(--text); text-decoration: none; border: 1px solid var(--line); border-radius: 10px; padding: 9px 15px; }
+a.src:hover { border-color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+a.back { display: inline-flex; align-items: center; gap: 6px; font: 500 13px var(--body); color: var(--muted); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 5px 13px; margin-bottom: 18px; }
+a.back:hover { color: var(--text); border-color: var(--accent); }
+.get-note { color: var(--muted); font-size: 13px; }
+.get-note a { color: var(--accent-hi); }
+.hero { margin: 0; }
+.hero img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; display: block; border-radius: 14px; border: 1px solid var(--line); }
+.new { border: 1px solid rgba(var(--accent-rgb), .4); border-radius: 14px; padding: 20px 22px; background: linear-gradient(135deg, rgba(var(--accent-rgb), .10), rgba(var(--accent-rgb), .03) 60%), var(--panel); }
+.new .feats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); column-gap: 32px; }
+.new .feats li { border-left-color: var(--accent); }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 32px; }
+.cols > section { min-width: 0; }
+h2 { font: 600 13px var(--display); text-transform: uppercase; letter-spacing: 2px; color: var(--accent-hi); margin: 0 0 4px; }
+.where { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+ul.feats { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.feats li { display: grid; gap: 2px; padding-left: 14px; border-left: 2px solid var(--line); min-width: 0; }
+.feats b { font-weight: 600; }
+.feats span { color: var(--muted); font-size: 14px; }
+.shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.shots figure { margin: 0; display: grid; gap: 6px; }
+.shots img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; border-radius: 10px; border: 1px solid var(--line); }
+.shots figcaption { color: var(--muted); font-size: 13px; }
+.start { display: grid; gap: 10px; }
+.start ol, .start ul { margin: 0; padding-left: 20px; color: var(--muted); display: grid; gap: 6px; }
+.start b { color: var(--text); font-weight: 600; }
+code { font: 13px var(--mono); color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
+footer { border-top: 1px solid var(--line); padding-top: 18px; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+footer a { color: var(--muted); }
+footer a:hover { color: var(--text); }
+@media (max-width: 560px) {
+  body { padding-block: 28px 32px; }
+  h1 { font-size: 32px; }
+  .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div style="min-width:0;flex:1">
+      <a class="back" href="https://dellxcell.github.io/"><span aria-hidden="true">&larr;</span> All of DellxCell's Kronos mods</a>
+      <h1><span>Nuke<span class="hl">town</span></span><span class="ver">1.0</span></h1>
+      <p class="tag">Start in the ruined neighborhood and watch the sky. Perk machines, the Arsenal and Pack-a-Punch fall out of the mushroom cloud as the rounds go on. A Custom Survival map for Black Ops 7 Zombies on Paradox Junction, made for Kronos and inspired by Nuketown Zombies from Black Ops II.</p>
+      <div class="promise"><span>Survival and Cursed Survival</span><span>Solo or a squad of 4</span><span>No game files replaced</span><span>Free</span></div>
+      <div class="cta">
+        <a class="get" href="https://github.com/DellxCell/Nuketown">Download</a>
+        <a class="src" href="https://github.com/DellxCell/Nuketown/releases/latest">Source code</a>
+      </div>
+    </div>
+  </header>
+
+  <figure class="hero"><img src="https://raw.githubusercontent.com/DellxCell/Nuketown/main/Screenshots/pack-a-punch.jpg" alt="Pack-a-Punch and the Arsenal below the mushroom cloud"></figure>
+  <section class="new">
+    <h2>From the sky</h2>
+    <p class="where">The ruined neighborhood, with machines dropping in as you play</p>
+    <ul class="feats">
+      <li><b>16 machine drops</b><span>All 14 perk machines, the Arsenal and Pack-a-Punch, each landing at its own spot. Der Wunderfizz is off.</span></li>
+      <li><b>A drop every two rounds</b><span>A siren and a countdown announce each landing. In solo, Quick Revive comes first. In a squad, the whole lineup is shuffled.</span></li>
+      <li><b>Trinity Ave roadblock</b><span>The truck seals off the intact side. The Mystery Box, the zombies and Mr. Peeks' eggs stay on the side you can reach.</span></li>
+      <li><b>Sundergat workbench</b><span>Inside the truck. Its door costs 5,000 Essence.</span></li>
+      <li><b>Comic loading screen</b><span>The match opens on comic artwork of the neighborhood.</span></li>
+    </ul>
+  </section>
+
+  <div class="cols">
+  <section>
+    <h2>Modes</h2>
+    <p class="where">Pick it like any other map</p>
+    <ul class="feats">
+      <li><b>Survival</b><span>Zombies &gt; Survival &gt; Nuketown.</span></li>
+      <li><b>Cursed Survival</b><span>Zombies &gt; Cursed Survival &gt; Nuketown, relics included.</span></li>
+      <li><b>Mister Peeks Mayhem</b><span>Pick Nuketown in Cursed Survival and equip the Mr. Peeks relic.</span></li>
+      <li><b>Save &amp; Quit</b><span>In solo. Your save shows up as Nuketown and resumes in the ruined neighborhood.</span></li>
+    </ul>
+  </section>
+  <section>
+    <h2>Confirm Loadout</h2>
+    <p class="where">Two switches next to In-Game Pack-a-Punch Camos</p>
+    <ul class="feats">
+      <li><b>Drop HUD</b><span>The stopwatch and its ticking while a machine falls.</span></li>
+      <li><b>GobbleGums</b><span>Turn GobbleGums on or off for the match.</span></li>
+      <li><b>Remembered</b><span>Both start on, and Kronos keeps your choice for your next Nuketown matches.</span></li>
+    </ul>
+  </section>
+  </div>
+
+  <section>
+    <h2>Screenshots</h2>
+    <div class="shots">
+    <figure><img loading="lazy" src="https://raw.githubusercontent.com/DellxCell/Nuketown/main/Screenshots/from-the-sky.jpg" alt="An inbound drop streaking past the mushroom cloud"><figcaption>A drop on its way down</figcaption></figure>
+    <figure><img loading="lazy" src="https://raw.githubusercontent.com/DellxCell/Nuketown/main/Screenshots/arsenal.jpg" alt="The Arsenal beside the backyard fence"><figcaption>The Arsenal by the backyard fence</figcaption></figure>
+    <figure><img loading="lazy" src="https://raw.githubusercontent.com/DellxCell/Nuketown/main/Screenshots/landing-spot.jpg" alt="A stack of crates marking a landing spot"><figcaption>A landing spot</figcaption></figure>
+    <figure><img loading="lazy" src="https://raw.githubusercontent.com/DellxCell/Nuketown/main/Screenshots/sundergat-workbench.jpg" alt="The Sundergat workbench inside the truck"><figcaption>Sundergat workbench</figcaption></figure>
+    </div>
+  </section>
+  <section class="start">
+    <h2>Get started</h2>
+    <ol>
+      <li>Set up <b>Kronos</b> and run its launcher at least once.</li>
+      <li>Download <b>Nuketown-1.0.zip</b> from the latest release.</li>
+      <li>Close <b>Black Ops 7</b> and <b>KronosLauncher</b>, then extract the zip into <code>C:\Kronos\cod25\kronos\mods</code>. You should end up with <code>mods\nuketown_survival\mod.json</code>.</li>
+      <li>Enable <b>Nuketown</b> in Kronos, launch the game and pick <b>Nuketown</b> in Survival or Cursed Survival.</li>
+    </ol>
+  </section>
+
+  <section class="start">
+    <h2>Good to know</h2>
+    <ul>
+      <li>Nuketown and regular Paradox Junction share one save slot. A new save in that slot replaces the old one.</li>
+      <li>If the match opens on a black screen with <b>Carry-forward</b> on, turn it off in KronosLauncher and restart the game.</li>
+    </ul>
+  </section>
+  <footer>
+    <span>Black Ops 7 + Kronos</span>
+    <span>Made by <b>DellxCell</b> (The Hamster)</span>
+    <span><a href="https://dellxcell.github.io/">All of DellxCell's Kronos mods</a></span>
+    <span><a href="https://github.com/DellxCell/Nuketown">Source code and releases on GitHub</a></span>
+    <span>Fan-made. Not affiliated with the Kronos team or Activision.</span>
+  </footer>
+</main>
+</body>
+</html>
