@@ -1,4 +1,4 @@
-// Builds the Kronos Workshop release for Nuketown Survival and checks it
+// Builds the Kronos Workshop release for Nuketown and checks it
 // against the Workshop file rules (github.com/Divity/kronos-data/wiki):
 //   mod.json, scripts/<name>.gsc, lua/<name>.lua, images/<name>.png
 //   where <name> is lowercase letters, numbers and _. Anything else is
@@ -8,6 +8,7 @@
 //   release/        flat files to attach to the GitHub release
 //   catalog.json    draft index.json entries (hash left empty: the
 //                   reviewers fill it in)
+// The version in mod.json supplies the GitHub tag used in the catalog URLs.
 //
 // Usage: node tools/package.cjs [--repo DellxCell/Nuketown] [--check]
 // --check only validates the sources and writes nothing.
