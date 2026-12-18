@@ -67,7 +67,7 @@ The mod also skips the extra GobbleGum pack card inside the scoreboard. Equipped
 
 ## The drop
 
-The drop stopwatch sits below the minimap and follows the 14-second native countdown. It uses three local textures in the mod's images folder (nd_stopwatch_face.png, nd_stopwatch_needle.png, and nd_stopwatch_glass.png). A short built-in click plays once per second. The Drop HUD toggle on the Confirm Loadout screen controls both the watch and the click. It and the GobbleGums toggle show only for Nuketown. Both start on each time the game launches, because Kronos gives mod Lua no file storage.
+The drop stopwatch sits below the minimap and follows the 14-second native countdown. It uses three local textures in the mod's images folder (nd_stopwatch_face.png, nd_stopwatch_needle.png, and nd_stopwatch_glass.png). A short built-in click plays once per second. The Drop HUD toggle on the Confirm Loadout screen controls both the watch and the click. It and the GobbleGums toggle show only for Nuketown. Both are on by default. Kronos stores the two choices in `kronos/bo6/picks.json` and restores them at launch.
 
 The solo warning uses the air-raid loop in the merged Battle Royale bank. Its alias is `affcabff57608db8`. The HUD stops it at impact and tries the stock siren once if the audio engine rejects the request or reports it inactive after five polls. Co-op uses a shared source above the landing spot. Preview skips audio preparation.
 

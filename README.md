@@ -19,6 +19,18 @@ Choose **Nuketown** in **Zombies → Survival** or **Cursed Survival**, in Solo 
 - **Custom loading screen.** The match opens with comic artwork.
 - **Solo Save & Quit.** Resume through the game's Continue Saved Game menu.
 
+## Confirm Loadout options
+
+Choose Nuketown and open **Confirm Loadout**. Both switches appear beside **In-Game Pack-a-Punch Camos**. They start on by default, and Kronos remembers your choices for new Nuketown matches.
+
+**Drop HUD** controls the stopwatch and its ticking sound while a machine falls.
+
+![Drop HUD toggle on the Confirm Loadout screen](Screenshots/drop-hud-toggle.png)
+
+**GobbleGums** lets you enable or disable GobbleGums for the match.
+
+![GobbleGums toggle on the Confirm Loadout screen](Screenshots/gobblegums-toggle.png)
+
 ## Screenshots
 
 | Inbound drop | The Arsenal | Pack-a-Punch |
