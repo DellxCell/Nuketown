@@ -53,7 +53,7 @@ autoexec register_nuked_drops()
         fizz = find_ruined_marker( "zm_sat_mantis_perk_machine_choice_instance", ( 53576.3, -31524.8, -124 ) );
         if ( !isdefined( pap ) && !isdefined( fizz ) )
         {
-            note( "version", "1.1" );
+            note( "version", "1.2" );
             note( "status", "skipped_missing_map_markers" );
             save();
             return;
@@ -69,7 +69,7 @@ autoexec register_nuked_drops()
     // restores it to 0 before any other start.
     if ( getdvar( @"nd_nuketown", "0" ) != "1" )
     {
-        note( "version", "1.1" );
+        note( "version", "1.2" );
         note( "status", "skipped_not_nuketown" );
         save();
         return;
@@ -92,7 +92,7 @@ autoexec register_nuked_drops()
     level.nd_drop_popup = getdvar( @"nd_drop_popup", "1" ) != "0";
     gums_disabled = getdvarint( @"hash_294f374ff45e6632", 0 ) != 0;
     setdvar( @"nd_match_options", ( level.nd_drop_popup ? "1" : "0" ) + ( gums_disabled ? "0" : "1" ) );
-    note( "version", "1.1" );
+    note( "version", "1.2" );
     note( "drop_interval_rounds", 2 );
     note( "drop_popup", level.nd_drop_popup );
     note( "gobblegums_disabled", gums_disabled );
@@ -3064,8 +3064,8 @@ function mark_past_box_marker( box )
         box.var_78ed774afe1cc998 = original.site_origin + ( 0, 0, lift );
 }
 
-// Once each past Box is built, give the site back its real timeline, which
-// the Box uses when it moves.
+// Waits for each past Box to be built, then starts the timeline hold. The
+// hold alone writes the site's timeline from then on.
 function restore_past_box_timelines()
 {
     level endon( #"game_ended" );
@@ -3077,9 +3077,7 @@ function restore_past_box_timelines()
         {
             if ( !isdefined( original.marker ) )
                 continue;
-            if ( isdefined( original.marker.var_97c6497c84d770a ) )
-                original.marker.var_b950f2b583690e36 = original.timeline;
-            else
+            if ( !isdefined( original.marker.var_97c6497c84d770a ) )
                 waiting[ waiting.size ] = original;
         }
         pending = waiting;
@@ -3087,6 +3085,85 @@ function restore_past_box_timelines()
             waitframe();
     }
     note( "past_box_unbuilt", pending.size );
+    save();
+    level thread hold_past_box_timelines();
+}
+
+// The Box reads the site's timeline when it places the floating weapon, so
+// a past Box on a future site floats it at the future Box's height. The
+// timeline also limits where the Box may move. With no current timeline
+// set, the sites simply stay past. Otherwise a site reads past only while a
+// player is at its Box or the Box is in use.
+function hold_past_box_timelines()
+{
+    level endon( #"game_ended" );
+    if ( istrue( level.nd_past_box_holding ) )
+        return;
+    level.nd_past_box_holding = true;
+    note( "box_hold_sites", level.nd_past_box_markers.size );
+    save();
+    logged = "unset";
+    while ( true )
+    {
+        current = current_box_timeline();
+        shown = isdefined( current ) ? current : "none";
+        if ( shown != logged )
+        {
+            note( "box_current_timeline", shown );
+            save();
+            logged = shown;
+        }
+        foreach ( original in level.nd_past_box_markers )
+        {
+            site = original.marker;
+            if ( !isdefined( site ) || !isdefined( site.var_97c6497c84d770a ) )
+                continue;
+            if ( !isdefined( current ) || past_box_in_use( site ) )
+                site.var_b950f2b583690e36 = "past";
+            else
+                site.var_b950f2b583690e36 = original.timeline;
+        }
+        waitframe();
+    }
+}
+
+function current_box_timeline()
+{
+    state = level.var_279c72faaba8e9eb;
+    if ( !isdefined( state ) || !isdefined( state.var_d7c782e81ea64a95 ) )
+        return undefined;
+    return state.var_d7c782e81ea64a95.var_6b09472177ca8529;
+}
+
+function past_box_in_use( site )
+{
+    trigger = site.var_97c6497c84d770a.var_4cf63ec91b753a3c;
+    if ( isdefined( trigger ) && istrue( trigger.var_6365ea93403efebd ) )
+        return true;
+    if ( !isdefined( site.origin ) )
+        return false;
+    foreach ( player in level.players )
+    {
+        if ( isdefined( player ) && isalive( player ) && distance2dsquared( player.origin, site.origin ) < 160 * 160 &&
+             abs( player.origin[ 2 ] - site.origin[ 2 ] ) < 120 )
+            return true;
+    }
+    return false;
+}
+
+// A site the swap fallback replaced follows the same timeline hold.
+function register_past_box_site( box, timeline )
+{
+    if ( !isdefined( level.nd_past_box_markers ) )
+        level.nd_past_box_markers = [];
+    foreach ( original in level.nd_past_box_markers )
+        if ( original.marker == box )
+            return;
+    original = spawnstruct();
+    original.marker = box;
+    original.timeline = timeline;
+    level.nd_past_box_markers[ level.nd_past_box_markers.size ] = original;
+    level thread hold_past_box_timelines();
 }
 
 function restore_box_sites()
@@ -3176,6 +3253,14 @@ function use_past_mystery_boxes()
             failed[ failed.size ] = box;
     }
     note( "past_box_native", native );
+    note( "box_current_timeline_at_spawn", isdefined( current_box_timeline() ) ? current_box_timeline() : "none" );
+    foreach ( box in level.var_1bbb5557537e2c0c )
+    {
+        if ( !isdefined( box ) || !isdefined( box.origin ) || !in_ruined_timeline( box.origin ) || in_trinity( box.origin ) || in_truck_corridor( box.origin ) )
+            continue;
+        register_past_box_site( box, "future" );
+    }
+    level thread hold_past_box_timelines();
     note( "past_box_result", replaced + "/" + checked + " sites replaced" );
     note( "past_box_first_failure", failed.size > 0 ? level.nd_past_box_failure_detail : "none" );
     save();
@@ -3301,6 +3386,7 @@ function replace_mystery_box_model( box, past )
                     ping function_9f2ac922a6ca86b9();
                 stock notify( #"delete_magicbox_pings" );
                 free_mystery_box_model( stock );
+                register_past_box_site( box, timeline );
                 return true;
             }
         }

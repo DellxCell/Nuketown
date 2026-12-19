@@ -6,7 +6,7 @@ Start in the ruined neighborhood and watch the sky. Perk machines, the Arsenal, 
 
 ## Download
 
-Get **Nuketown-1.1.zip** from [Releases](https://github.com/DellxCell/Nuketown/releases/latest) and follow the [install steps](#install).
+Get **Nuketown-1.2.zip** from [Releases](https://github.com/DellxCell/Nuketown/releases/latest) and follow the [install steps](#install).
 
 Choose **Nuketown** in **Zombies → Survival** or **Cursed Survival**, in Solo or Squads. For **Mr. Peeks Mayhem**, select Nuketown in Cursed Survival and equip the Mr. Peeks relic.
 
@@ -44,6 +44,10 @@ Choose Nuketown and open **Confirm Loadout**. Both switches appear beside **In-G
 
 ## What's new
 
+**1.2**
+
+- The weapon now rises out of the past Mystery Box at the past Box's height. In 1.1 it could float high above the Box, at the future Box's height.
+
 **1.1**
 
 - The Mystery Box is now the wooden past-timeline Box, standing on its table, at all three Nuketown Box spots. It's in place from the start of the match.
@@ -63,7 +67,7 @@ Choose Nuketown and open **Confirm Loadout**. Both switches appear beside **In-G
 
 ## Install
 
-1. Download **Nuketown-1.1.zip** from [Releases](https://github.com/DellxCell/Nuketown/releases/latest).
+1. Download **Nuketown-1.2.zip** from [Releases](https://github.com/DellxCell/Nuketown/releases/latest).
 2. Close Black Ops 7 and KronosLauncher.
 3. Extract the ZIP into `C:\Kronos\cod25\kronos\mods`. You should see `mods\nuketown_survival\mod.json` alongside the `images`, `lua`, and `scripts` folders inside `nuketown_survival`.
 4. Enable **Nuketown** in Kronos and launch Zombies.
