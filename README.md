@@ -38,9 +38,9 @@ Choose Nuketown and open **Confirm Loadout**. Both switches appear beside **In-G
 | --- | --- | --- |
 | ![An inbound drop streaking past the mushroom cloud](Screenshots/from-the-sky.jpg) | ![The Arsenal beside the backyard fence](Screenshots/arsenal.jpg) | ![Pack-a-Punch and the Arsenal below the mushroom cloud](Screenshots/pack-a-punch.jpg) |
 
-| Landing spot | Sundergat workbench |
-| --- | --- |
-| ![A stack of crates marking a landing spot](Screenshots/landing-spot.jpg) | ![The Sundergat workbench inside the truck](Screenshots/sundergat-workbench.jpg) |
+| Landing spot | Sundergat workbench | Mystery Box |
+| --- | --- | --- |
+| ![A stack of crates marking a landing spot](Screenshots/landing-spot.jpg) | ![The Sundergat workbench inside the truck](Screenshots/sundergat-workbench.jpg) | ![The wooden Mystery Box beside the burnt-out bus, under the mushroom cloud](Screenshots/mystery-box.jpg) |
 
 ## What's new
 
