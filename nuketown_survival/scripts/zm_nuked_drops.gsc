@@ -53,7 +53,7 @@ autoexec register_nuked_drops()
         fizz = find_ruined_marker( "zm_sat_mantis_perk_machine_choice_instance", ( 53576.3, -31524.8, -124 ) );
         if ( !isdefined( pap ) && !isdefined( fizz ) )
         {
-            note( "version", "1.0" );
+            note( "version", "1.0.1" );
             note( "status", "skipped_missing_map_markers" );
             save();
             return;
@@ -69,7 +69,7 @@ autoexec register_nuked_drops()
     // restores it to 0 before any other start.
     if ( getdvar( @"nd_nuketown", "0" ) != "1" )
     {
-        note( "version", "1.0" );
+        note( "version", "1.0.1" );
         note( "status", "skipped_not_nuketown" );
         save();
         return;
@@ -92,7 +92,7 @@ autoexec register_nuked_drops()
     level.nd_drop_popup = getdvar( @"nd_drop_popup", "1" ) != "0";
     gums_disabled = getdvarint( @"hash_294f374ff45e6632", 0 ) != 0;
     setdvar( @"nd_match_options", ( level.nd_drop_popup ? "1" : "0" ) + ( gums_disabled ? "0" : "1" ) );
-    note( "version", "1.0" );
+    note( "version", "1.0.1" );
     note( "drop_interval_rounds", 2 );
     note( "drop_popup", level.nd_drop_popup );
     note( "gobblegums_disabled", gums_disabled );
@@ -1747,21 +1747,21 @@ function landing_spots()
     return spots;
 }
 
-// The two translated ground-floor slots plus pairs flanking the
-// stock backyard, Quick Revive and Arsenal positions along their walls.
+// The two translated ground-floor spots and the eight playtested spots.
+// Use the saved layout's names and order so fresh installs match playtests.
 function spare_spots()
 {
     spots = [];
     spots[ spots.size ] = make_spot( "house1_downstairs", ( 55337.6, -30315.3, -121 ), -67.404 );
     spots[ spots.size ] = make_spot( "house2_downstairs", ( 56325, -31485.5, -121 ), -119 );
-    spots[ spots.size ] = make_spot( "house1_yard_left", ( 54635.6, -29597.9, -125.254 ), -63.8 );
-    spots[ spots.size ] = make_spot( "house1_yard_right", ( 54362.8, -29732.1, -125.254 ), -63.8 );
-    spots[ spots.size ] = make_spot( "house2_yard_left", ( 56931.9, -32553.8, -123.812 ), 99 );
-    spots[ spots.size ] = make_spot( "house2_yard_right", ( 57232.1, -32506.2, -123.812 ), 99 );
-    spots[ spots.size ] = make_spot( "revive_left", ( 55386.7, -30893.4, -133.5 ), 59.7369 );
-    spots[ spots.size ] = make_spot( "revive_right", ( 55649.3, -31046.6, -133.5 ), 59.7369 );
-    spots[ spots.size ] = make_spot( "arsenal_left", ( 55427, -31748.4, -125.322 ), 135.4 );
-    spots[ spots.size ] = make_spot( "arsenal_right", ( 55640.4, -31532, -125.322 ), 135.4 );
+    spots[ spots.size ] = make_spot( "custom_1", ( 55779, -30194, -124 ), -96 );
+    spots[ spots.size ] = make_spot( "custom_2", ( 55974, -30571, -125 ), 157 );
+    spots[ spots.size ] = make_spot( "custom_3", ( 56896.5, -31756.1, -124 ), 63 );
+    spots[ spots.size ] = make_spot( "custom_4", ( 56061.2, -31674.4, 15 ), 151 );
+    spots[ spots.size ] = make_spot( "custom_5", ( 54930, -30602, -121 ), 66 );
+    spots[ spots.size ] = make_spot( "custom_6", ( 54192.5, -29576, -120 ), -12 );
+    spots[ spots.size ] = make_spot( "custom_7", ( 55186.4, -29221.3, -118 ), -115 );
+    spots[ spots.size ] = make_spot( "custom_8", ( 55814, -31815, -127 ), 6 );
     return spots;
 }
 

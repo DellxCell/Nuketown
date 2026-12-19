@@ -27,7 +27,7 @@ Each machine takes a random free spot from all 16 locations, including saved spo
 | `house1_downstairs` (spare) | 55338, -30315 | intact side's perk group 7, moved to the ruined side |
 | `house2_downstairs` (spare) | 56325, -31486 | intact side's perk group 5, moved to the ruined side |
 
-The two downstairs spots come from the intact neighborhood. Eight more spots flank the two backyard markers, Quick Revive and Arsenal, 152 units to either side of each. Check clearance and purchase access in-game.
+The two downstairs spots come from the intact neighborhood. The eight additional defaults use the playtested coordinates and facing directions in `spare_spots()`. A valid locally saved layout can override those eight spots.
 
 ### Junk piles (0.2.85)
 

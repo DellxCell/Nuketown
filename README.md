@@ -6,7 +6,7 @@ Start in the ruined neighborhood and watch the sky. Perk machines, the Arsenal, 
 
 ## Download
 
-Get **Nuketown-1.0.zip** from [Releases](https://github.com/DellxCell/Nuketown/releases) and follow the [install steps](#install).
+Get **Nuketown-1.0.1.zip** from [Releases](https://github.com/DellxCell/Nuketown/releases/latest) and follow the [install steps](#install).
 
 Choose **Nuketown** in **Zombies → Survival** or **Cursed Survival**, in Solo or Squads. For **Mr. Peeks Mayhem**, select Nuketown in Cursed Survival and equip the Mr. Peeks relic.
 
@@ -43,6 +43,10 @@ Choose Nuketown and open **Confirm Loadout**. Both switches appear beside **In-G
 
 ## What's new
 
+**1.0.1**
+
+- Fresh installs now use all eight playtested landing positions, including their height and facing direction.
+
 **1.0**
 
 - The Sundergat truck door now costs 5,000 Essence.
@@ -54,7 +58,7 @@ Choose Nuketown and open **Confirm Loadout**. Both switches appear beside **In-G
 
 ## Install
 
-1. Download **Nuketown-1.0.zip** from [Releases](https://github.com/DellxCell/Nuketown/releases).
+1. Download **Nuketown-1.0.1.zip** from [Releases](https://github.com/DellxCell/Nuketown/releases/latest).
 2. Close Black Ops 7 and KronosLauncher.
 3. Extract the ZIP into `C:\Kronos\cod25\kronos\mods`. You should see `mods\nuketown_survival\mod.json` alongside the `images`, `lua`, and `scripts` folders inside `nuketown_survival`.
 4. Enable **Nuketown** in Kronos and launch Zombies.
