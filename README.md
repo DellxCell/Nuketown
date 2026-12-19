@@ -40,7 +40,7 @@ Choose Nuketown and open **Confirm Loadout**. Both switches appear beside **In-G
 
 | Landing spot | Sundergat workbench | Mystery Box |
 | --- | --- | --- |
-| ![A stack of crates marking a landing spot](Screenshots/landing-spot.jpg) | ![The Sundergat workbench inside the truck](Screenshots/sundergat-workbench.jpg) | ![The wooden Mystery Box beside the burnt-out bus, under the mushroom cloud](Screenshots/mystery-box.jpg) |
+| ![A stack of crates marking a landing spot](Screenshots/landing-spot.jpg) | ![The Sundergat workbench inside the truck](Screenshots/sundergat-workbench.jpg) | ![The wooden Mystery Box in front of a collapsed fence](Screenshots/mystery-box.jpg) |
 
 ## What's new
 
