@@ -6,7 +6,7 @@ Start in the ruined neighborhood and watch the sky. Perk machines, the Arsenal, 
 
 ## Download
 
-Get **Nuketown-1.0.1.zip** from [Releases](https://github.com/DellxCell/Nuketown/releases/latest) and follow the [install steps](#install).
+Get **Nuketown-1.1.zip** from [Releases](https://github.com/DellxCell/Nuketown/releases/latest) and follow the [install steps](#install).
 
 Choose **Nuketown** in **Zombies → Survival** or **Cursed Survival**, in Solo or Squads. For **Mr. Peeks Mayhem**, select Nuketown in Cursed Survival and equip the Mr. Peeks relic.
 
@@ -15,6 +15,7 @@ Choose **Nuketown** in **Zombies → Survival** or **Cursed Survival**, in Solo 
 - **16 machine drops.** All 14 individual perk machines, the Arsenal, and Pack-a-Punch arrive at separate landing spots. Each spot gets one machine. Wunderfizz is disabled.
 - **A drop every two rounds.** An inbound siren and countdown announce each landing. In Solo, Quick Revive arrives first. In Squads, the full lineup is shuffled.
 - **Trinity Ave roadblock.** The truck seals off the intact neighborhood. The Mystery Box, zombies, and Mr. Peeks eggs use the playable side.
+- **Past Mystery Box.** The wooden Mystery Box from the past timeline stands on its table at each Nuketown Box spot from the start of the match.
 - **Sundergat workbench.** The truck door costs 5,000 Essence.
 - **Custom loading screen.** The match opens with comic artwork.
 - **Solo Save & Quit.** Resume through the game's Continue Saved Game menu.
@@ -43,6 +44,10 @@ Choose Nuketown and open **Confirm Loadout**. Both switches appear beside **In-G
 
 ## What's new
 
+**1.1**
+
+- The Mystery Box is now the wooden past-timeline Box, standing on its table, at all three Nuketown Box spots. It's in place from the start of the match.
+
 **1.0.1**
 
 - Fresh installs now use all eight playtested landing positions, including their height and facing direction.
@@ -58,7 +63,7 @@ Choose Nuketown and open **Confirm Loadout**. Both switches appear beside **In-G
 
 ## Install
 
-1. Download **Nuketown-1.0.1.zip** from [Releases](https://github.com/DellxCell/Nuketown/releases/latest).
+1. Download **Nuketown-1.1.zip** from [Releases](https://github.com/DellxCell/Nuketown/releases/latest).
 2. Close Black Ops 7 and KronosLauncher.
 3. Extract the ZIP into `C:\Kronos\cod25\kronos\mods`. You should see `mods\nuketown_survival\mod.json` alongside the `images`, `lua`, and `scripts` folders inside `nuketown_survival`.
 4. Enable **Nuketown** in Kronos and launch Zombies.

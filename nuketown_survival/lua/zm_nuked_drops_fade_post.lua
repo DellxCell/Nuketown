@@ -464,7 +464,7 @@ do
             return false
         end
         local ticks=0
-        log("1.0.1 waiting for gameplay")
+        log("1.1 waiting for gameplay")
         local function tick()
             ticks=ticks+1
             if ticks==1 or ticks==5 or ticks==15 or ticks==30 then log("HUD timer tick "..ticks) end
@@ -1202,7 +1202,7 @@ do
         end
         rawset(manager,key,wrapper)
         rawset(_G,"NUKED_DROPS_HUD_WAIT",wrapper)
-        log("1.0.1 waiting for gameplay HUD")
+        log("1.1 waiting for gameplay HUD")
         return true
     end
     -- NukeWarningContainer builds its child inside CreateHud.

@@ -53,7 +53,7 @@ autoexec register_nuked_drops()
         fizz = find_ruined_marker( "zm_sat_mantis_perk_machine_choice_instance", ( 53576.3, -31524.8, -124 ) );
         if ( !isdefined( pap ) && !isdefined( fizz ) )
         {
-            note( "version", "1.0.1" );
+            note( "version", "1.1" );
             note( "status", "skipped_missing_map_markers" );
             save();
             return;
@@ -69,7 +69,7 @@ autoexec register_nuked_drops()
     // restores it to 0 before any other start.
     if ( getdvar( @"nd_nuketown", "0" ) != "1" )
     {
-        note( "version", "1.0.1" );
+        note( "version", "1.1" );
         note( "status", "skipped_not_nuketown" );
         save();
         return;
@@ -92,7 +92,7 @@ autoexec register_nuked_drops()
     level.nd_drop_popup = getdvar( @"nd_drop_popup", "1" ) != "0";
     gums_disabled = getdvarint( @"hash_294f374ff45e6632", 0 ) != 0;
     setdvar( @"nd_match_options", ( level.nd_drop_popup ? "1" : "0" ) + ( gums_disabled ? "0" : "1" ) );
-    note( "version", "1.0.1" );
+    note( "version", "1.1" );
     note( "drop_interval_rounds", 2 );
     note( "drop_popup", level.nd_drop_popup );
     note( "gobblegums_disabled", gums_disabled );
@@ -193,6 +193,9 @@ function start_after_opening()
     level endon( #"game_ended" );
     while ( !isdefined( level.nd_first_spawn ) )
         wait 0.25;
+    // Swap the Boxes while the screen is still black, so the past Boxes are
+    // already standing when the player can see.
+    level thread use_past_mystery_boxes();
     load_drop_checkpoint();
     level thread hold_truck_seal();
     prepare_landing_sites();
@@ -2981,6 +2984,7 @@ function leave_out_sealed_box()
     level endon( #"game_ended" );
     level.nd_boxes_checked = true;
     level.nd_sealed_box_markers = [];
+    level.nd_past_box_markers = [];
     level.nd_box_lists = [];
     for ( frame = 0; frame < 2400; frame++ )
     {
@@ -2992,6 +2996,8 @@ function leave_out_sealed_box()
         {
             note( "sealed_box_sites", level.nd_sealed_box_markers.size );
             note( "sealed_box_frame", frame );
+            note( "past_box_marked", level.nd_past_box_markers.size );
+            level thread restore_past_box_timelines();
             return;
         }
         waitframe();
@@ -3013,6 +3019,7 @@ function seal_box_list( key, name )
         if ( !isdefined( box.origin ) || !( in_trinity( box.origin ) || in_truck_corridor( box.origin ) ) )
         {
             kept[ kept.size ] = box;
+            mark_past_box_marker( box );
             continue;
         }
         // The native builder also checks the variant on cached instances.
@@ -3033,13 +3040,348 @@ function seal_box_list( key, name )
     return true;
 }
 
+// The native builder picks the Box model from the site's timeline. Marking
+// the Nuketown sites as past before it runs makes it build the past Box,
+// standing on its table, with the native start and activation untouched.
+function mark_past_box_marker( box )
+{
+    if ( !isdefined( box ) || !isdefined( box.origin ) || istrue( box.nd_past_marker ) || !in_ruined_timeline( box.origin ) ||
+         !isdefined( box.var_b950f2b583690e36 ) || box.var_b950f2b583690e36 == "past" || isdefined( box.var_97c6497c84d770a ) )
+        return;
+    original = spawnstruct();
+    original.marker = box;
+    original.timeline = box.var_b950f2b583690e36;
+    original.origin = box.origin;
+    original.site_origin = box.var_78ed774afe1cc998;
+    level.nd_past_box_markers[ level.nd_past_box_markers.size ] = original;
+    box.nd_past_marker = true;
+    lift = past_box_lift( box.origin );
+    box.var_b950f2b583690e36 = "past";
+    // Both fields can be the same struct origin, so set each from the saved
+    // value rather than adding the lift twice.
+    box.origin = original.origin + ( 0, 0, lift );
+    if ( isdefined( original.site_origin ) )
+        box.var_78ed774afe1cc998 = original.site_origin + ( 0, 0, lift );
+}
+
+// Once each past Box is built, give the site back its real timeline, which
+// the Box uses when it moves.
+function restore_past_box_timelines()
+{
+    level endon( #"game_ended" );
+    pending = level.nd_past_box_markers;
+    for ( frame = 0; frame < 2400 && pending.size > 0; frame++ )
+    {
+        waiting = [];
+        foreach ( original in pending )
+        {
+            if ( !isdefined( original.marker ) )
+                continue;
+            if ( isdefined( original.marker.var_97c6497c84d770a ) )
+                original.marker.var_b950f2b583690e36 = original.timeline;
+            else
+                waiting[ waiting.size ] = original;
+        }
+        pending = waiting;
+        if ( pending.size > 0 )
+            waitframe();
+    }
+    note( "past_box_unbuilt", pending.size );
+}
+
 function restore_box_sites()
 {
     if ( !isdefined( level.nd_box_lists ) )
         return;
+    // A rejected mode keeps the stock Box where it has not been built yet.
+    foreach ( original in level.nd_past_box_markers )
+    {
+        if ( !isdefined( original.marker ) || isdefined( original.marker.var_97c6497c84d770a ) )
+            continue;
+        original.marker.var_b950f2b583690e36 = original.timeline;
+        original.marker.origin = original.origin;
+        original.marker.var_78ed774afe1cc998 = original.site_origin;
+        original.marker.nd_past_marker = undefined;
+    }
     foreach ( key, list in level.nd_box_lists )
         level.var_7619345e0810ba9b[ key ][ list.name ] = list.sites;
     foreach ( original in level.nd_sealed_box_markers )
         if ( isdefined( original.marker ) )
             original.marker.var_425493a02a4c27a0 = original.variants;
+}
+
+function use_past_mystery_boxes()
+{
+    level endon( #"game_ended" );
+    for ( frame = 0; frame < 120 && !isdefined( level.var_1bbb5557537e2c0c ); frame++ )
+        waitframe();
+    if ( !isdefined( level.var_1bbb5557537e2c0c ) )
+    {
+        note( "past_box_result", "native sites unavailable" );
+        save();
+        return;
+    }
+
+    // The native builder spawns the stock Boxes shortly after the list.
+    waited = 0;
+    while ( waited < 200 && !stock_boxes_ready() )
+    {
+        waitframe();
+        waited++;
+    }
+    note( "past_box_wait_frames", waited );
+
+    replaced = 0;
+    checked = 0;
+    past = "past";
+    foreach ( box in level.var_1bbb5557537e2c0c )
+    {
+        if ( isdefined( box ) && isdefined( box.origin ) && !in_ruined_timeline( box.origin ) && isdefined( box.var_b950f2b583690e36 ) )
+        {
+            past = box.var_b950f2b583690e36;
+            break;
+        }
+    }
+    if ( past == "past" && isdefined( level.nd_box_lists[ "target" ] ) )
+    {
+        foreach ( marker in level.nd_box_lists[ "target" ].sites )
+        {
+            if ( isdefined( marker ) && marker.script_parameters == "past" )
+            {
+                past = marker.var_b950f2b583690e36 ?? marker.script_parameters;
+                break;
+            }
+        }
+    }
+    note( "past_box_failure", "" );
+    note( "past_box_model", "" );
+    note( "past_box_selector", past );
+    log_box_markers();
+    failed = [];
+    native = 0;
+    foreach ( box in level.var_1bbb5557537e2c0c )
+    {
+        if ( !isdefined( box ) || !isdefined( box.origin ) || !in_ruined_timeline( box.origin ) || in_trinity( box.origin ) || in_truck_corridor( box.origin ) )
+            continue;
+        checked++;
+        if ( is_past_box_model( box.var_97c6497c84d770a ) )
+        {
+            native++;
+            replaced++;
+            continue;
+        }
+        if ( replace_mystery_box_model( box, past ) )
+            replaced++;
+        else
+            failed[ failed.size ] = box;
+    }
+    note( "past_box_native", native );
+    note( "past_box_result", replaced + "/" + checked + " sites replaced" );
+    note( "past_box_first_failure", failed.size > 0 ? level.nd_past_box_failure_detail : "none" );
+    save();
+
+    // The Box the match starts with can still be settling while the screen
+    // is black. Try it again until it takes, leaving the stock Box meanwhile.
+    attempt = 0;
+    while ( failed.size > 0 && attempt < 30 )
+    {
+        wait 0.5;
+        attempt++;
+        remaining = [];
+        foreach ( box in failed )
+        {
+            if ( replace_mystery_box_model( box, past ) )
+                replaced++;
+            else
+                remaining[ remaining.size ] = box;
+        }
+        failed = remaining;
+        note( "past_box_retries", attempt );
+        note( "past_box_result", replaced + "/" + checked + " sites replaced" );
+        save();
+    }
+}
+
+function stock_boxes_ready()
+{
+    foreach ( box in level.var_1bbb5557537e2c0c )
+    {
+        if ( !isdefined( box ) || !isdefined( box.origin ) || !in_ruined_timeline( box.origin ) || in_trinity( box.origin ) || in_truck_corridor( box.origin ) )
+            continue;
+        if ( !isdefined( box.var_97c6497c84d770a ) || !isdefined( box.var_97c6497c84d770a.var_4cf63ec91b753a3c ) )
+            return false;
+    }
+    return true;
+}
+
+// Records each Box marker's timeline variant, so a failed swap shows which
+// value the past sites really use.
+function log_box_markers()
+{
+    index = 0;
+    foreach ( key, list in level.nd_box_lists )
+    {
+        foreach ( marker in list.sites )
+        {
+            if ( index >= 12 || !isdefined( marker ) )
+                continue;
+            note( "box_marker_" + index + "_list", key );
+            note( "box_marker_" + index, isdefined( marker.origin ) ? marker.origin : "no origin" );
+            note( "box_marker_" + index + "_variant", isdefined( marker.var_b950f2b583690e36 ) ? marker.var_b950f2b583690e36 : "none" );
+            note( "box_marker_" + index + "_parameters", isdefined( marker.script_parameters ) ? marker.script_parameters : "none" );
+            index++;
+        }
+    }
+    note( "box_marker_count", index );
+}
+
+function replace_mystery_box_model( box, past )
+{
+    stock = box.var_97c6497c84d770a;
+    trigger = isdefined( stock ) ? stock.var_4cf63ec91b753a3c : undefined;
+    if ( !isdefined( trigger ) || istrue( trigger.var_6365ea93403efebd ) )
+    {
+        level.nd_past_box_failure_detail = "stock purchase trigger unavailable or busy";
+        note( "past_box_failure", level.nd_past_box_failure_detail );
+        return false;
+    }
+
+    // The native builder resolves the timeline's model and animations from
+    // its bundle. Restore the site's real timeline before it can rotate.
+    timeline = box.var_b950f2b583690e36;
+    override = box.var_16c78d02bcf00cbc;
+    active = box.var_9870f882980ab31b;
+    uses = box.var_410b736ba41817c2;
+    moves = box.var_1c98168ff9213851;
+    ping = box.var_7a56e95c47567b86;
+    // The past Box model carries its own wooden stand below the crate, so it
+    // needs the site lifted to stand on the ground like at the past sites.
+    site_origin = box.var_78ed774afe1cc998;
+    box_origin = box.origin;
+    if ( istrue( active ) )
+        trigger function_a2bb1000bb138aff( 0 );
+    // Sites marked before the native build were already lifted.
+    lift = istrue( box.nd_past_marker ) ? 0 : past_box_lift( box_origin );
+    if ( isdefined( site_origin ) )
+        box.var_78ed774afe1cc998 = site_origin + ( 0, 0, lift );
+    if ( isdefined( box_origin ) )
+        box.origin = box_origin + ( 0, 0, lift );
+    box.var_b950f2b583690e36 = past;
+    box.var_16c78d02bcf00cbc = undefined;
+    box.var_97c6497c84d770a = undefined;
+    box.var_7a56e95c47567b86 = undefined;
+    box.nd_past_box_built = false;
+    box thread build_past_box();
+    for ( frame = 0; frame < 12 && !istrue( box.nd_past_box_built ); frame++ )
+        waitframe();
+    if ( !istrue( box.nd_past_box_built ) )
+        box notify( #"nd_past_box_abort" );
+    candidate = box.var_97c6497c84d770a;
+    box.var_b950f2b583690e36 = timeline;
+    box.var_16c78d02bcf00cbc = override;
+    box.var_410b736ba41817c2 = uses;
+    box.var_1c98168ff9213851 = moves;
+
+    if ( isdefined( candidate ) )
+    {
+        note( "past_box_model", candidate.model ?? "unidentified" );
+        if ( istrue( candidate.nd_box_bound ) && candidate.model == "t10_zm_mystery_box_all_fxanim" )
+        {
+            if ( istrue( active ) )
+            {
+                // Activation plays the Box's opening states, which can take
+                // a few frames while the match is still starting.
+                box thread activate_past_box( candidate );
+                for ( frame = 0; frame < 100 && !istrue( candidate.nd_box_active ); frame++ )
+                    waitframe();
+            }
+            if ( !istrue( active ) || istrue( candidate.nd_box_active ) )
+            {
+                if ( isdefined( ping ) )
+                    ping function_9f2ac922a6ca86b9();
+                stock notify( #"delete_magicbox_pings" );
+                free_mystery_box_model( stock );
+                return true;
+            }
+        }
+    }
+
+    box notify( #"nd_past_box_abort" );
+    box.var_78ed774afe1cc998 = site_origin;
+    box.origin = box_origin;
+    box.var_97c6497c84d770a = stock;
+    box.var_9870f882980ab31b = active;
+    if ( isdefined( box.var_7a56e95c47567b86 ) )
+        box.var_7a56e95c47567b86 function_9f2ac922a6ca86b9();
+    box.var_7a56e95c47567b86 = ping;
+    if ( istrue( active ) )
+        trigger namespace_705d991e4db4f3c6::function_de48127d5b3b7e8c();
+    if ( isdefined( candidate ) && candidate != stock )
+        free_mystery_box_model( candidate );
+    if ( !istrue( box.nd_past_box_built ) )
+        reason = "native builder did not finish";
+    else if ( !isdefined( candidate ) )
+        reason = "native builder left no model";
+    else if ( istrue( candidate.nd_box_bound ) )
+        reason = "past model did not activate";
+    else
+        reason = "native builder did not bind the past model";
+    reason = reason + ( istrue( active ) ? " (active Box)" : " (idle Box)" );
+    level.nd_past_box_failure_detail = reason;
+    note( "past_box_failure", reason );
+    return false;
+}
+
+function is_past_box_model( model )
+{
+    return isdefined( model ) && function_9922b1d39dd0034b( model ) && isdefined( model.model ) && model.model == "t10_zm_mystery_box_all_fxanim";
+}
+
+// Height that puts the past Box's stand on the ground at each Nuketown site.
+// The ground under the native sites differs, so each was matched in game.
+function past_box_lift( origin )
+{
+    if ( !isdefined( origin ) )
+        return 15;
+    if ( distance2dsquared( origin, ( 55336, -31142, 0 ) ) < 64 * 64 )
+        return 5;   // Spawn, by the truck.
+    if ( distance2dsquared( origin, ( 54604, -30045, 0 ) ) < 64 * 64 )
+        return 8.5; // Greenhouse.
+    return 15;      // Yellow House backyard, and any other site.
+}
+
+function build_past_box()
+{
+    self endon( #"nd_past_box_abort" );
+    self namespace_705d991e4db4f3c6::function_ab59e6993557d5b6();
+    self.nd_past_box_built = true;
+    candidate = self.var_97c6497c84d770a;
+    if ( !isdefined( candidate ) )
+        return;
+    trigger = candidate.var_4cf63ec91b753a3c;
+    candidate.nd_box_bound = isdefined( trigger ) && trigger.var_349a0723ed9ac19c == self;
+    if ( !isdefined( trigger ) )
+        note( "past_box_bind_detail", "no trigger" );
+    else if ( !isdefined( trigger.var_349a0723ed9ac19c ) )
+        note( "past_box_bind_detail", "trigger has no site" );
+    else if ( !candidate.nd_box_bound )
+        note( "past_box_bind_detail", "trigger points at another site" );
+}
+
+function activate_past_box( candidate )
+{
+    self endon( #"nd_past_box_abort" );
+    self namespace_705d991e4db4f3c6::function_d032ba44d110e870( 1, 0 );
+    candidate.nd_box_active = true;
+}
+
+function free_mystery_box_model( model )
+{
+    trigger = model.var_4cf63ec91b753a3c;
+    if ( isdefined( trigger ) && trigger != model )
+        trigger delete();
+    if ( function_9922b1d39dd0034b( model ) )
+        model delete();
+    else
+        model freescriptable();
 }
