@@ -85,6 +85,4 @@ For a legacy Pre-Nuked save, keep the old companion installed until you've resum
 - If the match opens on a black screen with Carry-forward enabled, turn it off in KronosLauncher and restart the game.
 - If a stock Cursed Survival save still shows the Nuketown label after saving with the mod disabled, resume it and save again with the mod enabled.
 
-[Development and Workshop packaging notes](docs/development.md).
-
 Made by DellxCell.
