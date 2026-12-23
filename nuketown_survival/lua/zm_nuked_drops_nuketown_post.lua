@@ -1429,7 +1429,19 @@ local SAVE_IDENTITIES={
     nuketown_mayhem={mode=CURSED_SURVIVAL,label="Mr. Peeks Mayhem"},
 }
 local SAVE_CONTEXT_MODE="0xda1eb79d992f0e28"
+-- The game mode of the save in Paradox Junction's file, empty without one.
 local SAVE_SLOT_MODE="0x6181b008e01c0962"
+-- 1.3: Nuketown's own save file, kronos/saves/nuketown_survival.json, next to
+-- Paradox Junction's zm_sat_mantis.json. Kronos writes and reads the file its
+-- save slot setting names; zm_nuked_drops_save.gsc names ours when the game
+-- saves and puts "nuketown_survival=<tag>:<drops>:<options>" in kronos_bo6_var,
+-- because after a restart Kronos looks for the saves of its own maps only. Its
+-- menus only know the stock slots, so the dvar getter answers Paradox
+-- Junction's slot for ours. A save from 1.2 or older is still in the shared
+-- file: it is listed and resumed as before, and saving it again moves it here.
+local SAVE_SLOT_KEY="0xa29c4a22748b998f"
+local SAVE_SLOT="nuketown_survival"
+local SAVE_READY="nd_save_ready"
 local ENGINE_MODE="0xe65e9a96eb2ff62b"
 local ENGINE_MAP="0xef237da69bb64ef6"
 local POI_DVAR="0x2adc89ffac1de1a6"
@@ -1443,6 +1455,16 @@ local function match_save_tag(mode)
     if type(active)=="function" and active(true) then return "nuketown_mayhem" end
     return "nuketown_cursed"
 end
+
+-- The identity, drops and options of our own save; nil without one.
+local function own_save()
+    local text=saved_value(SAVE_SLOT)
+    local tag,checkpoint,options=(text or ""):match("^([%w_]+):([^:]*):?(.*)$")
+    if not SAVE_IDENTITIES[tag] then return nil end
+    return tag,checkpoint,options,text
+end
+A.own_save=own_save
+local save_getters=setmetatable({},{__mode="k"})
 
 local function install_save_hooks()
     local k=rawget(G,"KRONOS_RETAIL_K1")
@@ -1460,29 +1482,48 @@ local function install_save_hooks()
     local set=slot(dvars,"0x1e3cb005036e0c0f") or slot(dvars,"SetDvarString")
     local push=type(C)=="table" and C.PushXHashDvar
     if type(get)~="function" or type(set)~="function" or type(push)~="function" then return end
-    local context_key,slot_key=push(SAVE_CONTEXT_MODE),push(SAVE_SLOT_MODE)
-    if not context_key or not slot_key then return end
+    local context_key,slot_key,file_key=push(SAVE_CONTEXT_MODE),push(SAVE_SLOT_MODE),push(SAVE_SLOT_KEY)
+    if not context_key or not slot_key or not file_key then return end
 
     local function identity(value)
         if type(value)=="string" then return SAVE_IDENTITIES[value] end
     end
+    local native_get=save_getters[get] or get
     local function read(key)
-        local ok,value=pcall(get,key)
+        local ok,value=pcall(native_get,key)
         if ok and type(value)=="string" then return value end
     end
-    local function write_context(value)
-        pcall(set,context_key,value)
-        return read(context_key)==value
+    local function write_file_slot(value)
+        pcall(set,file_key,value)
+        return read(file_key)==value
+    end
+    -- While our own save is resumed, Kronos checks that Paradox Junction's file
+    -- holds its mode. It gets that answer whether there is such a save or not;
+    -- its own list (listing) is still made from what is really there.
+    local resuming,listing=nil,false
+    local function expected_mode()
+        if listing then return nil end
+        if resuming then return resuming end
+        local request=k.nativeResume
+        if type(request)=="table" and request.nuketown_own then return request.gt end
     end
     local function normalize(key,original)
-        rawset(dvars,key,function(dvar,...)
+        if save_getters[original] then return end
+        local function normalized(dvar,...)
+            if dvar==slot_key then
+                local mode=expected_mode()
+                if mode then return mode end
+            end
             local value=original(dvar,...)
             if dvar==context_key or dvar==slot_key then
                 local saved=identity(value)
                 if saved then return saved.mode end
             end
+            if dvar==file_key and value==SAVE_SLOT then return MAP end
             return value
-        end)
+        end
+        save_getters[normalized]=original
+        rawset(dvars,key,normalized)
     end
     -- The checkpoint records the raw tag. Kronos still validates and launches
     -- the original gametype through these two Lua metadata reads.
@@ -1490,12 +1531,10 @@ local function install_save_hooks()
     local alias=rawget(dvars,"GetDvarString")
     if get_key~="GetDvarString" and type(alias)=="function" then normalize("GetDvarString",alias) end
 
-    -- Cursed Survival's checkpoint GSC refuses a save when the context dvar
-    -- differs from the one it recorded at match start, so those two modes keep
-    -- the native context. Their identity goes in kronos_bo6_var instead, which
-    -- mp_bo6_store writes to picks.json every half second. It is written when
-    -- the request starts, so it reaches disk before the quit, and is put back
-    -- if the save does not go through. "stock" marks a stock save on this map.
+    -- Up to 1.2 a Nuketown save was in Paradox Junction's file. Its identity is
+    -- in kronos_bo6_var, which mp_bo6_store writes to picks.json every half
+    -- second. "stock" marks a stock save on this map: it is written when the
+    -- request starts, and put back if the save does not go through.
     local SAVE_ENTRY="nd_save"
     local pending
     local function restore_identity(previous)
@@ -1529,30 +1568,43 @@ local function install_save_hooks()
         if not result[1] then error(result[2],0) end
         return unpack(result,2,result.n)
     end
+    -- A Nuketown match: zm_nuked_drops_save.gsc does the saving part. Kronos'
+    -- Cursed Survival save wants Paradox Junction's slot when it is asked, and a
+    -- resumed match has ours; the script names ours again when the game saves,
+    -- or soon after if Kronos refuses.
+    local own_request=false
+    local function own_dispatch(original,mode,...)
+        if own_request then return original(...) end
+        local ready=dvar_text(SAVE_READY)
+        if ready~="1" then
+            return k.saveError(ready=="0" and "Nuketown saves at the end of each round. Finish this round first."
+                or "The Nuketown save could not be prepared. The match has not been ended.")
+        end
+        local moved=mode==CURSED_SURVIVAL and read(file_key)==SAVE_SLOT
+        if moved then write_file_slot(MAP) end
+        own_request=true
+        local result=pack(pcall(original,...))
+        own_request=false
+        local accepted=result[1] and result[2]==true
+        if moved and not accepted then write_file_slot(SAVE_SLOT) end
+        if not result[1] then error(result[2],0) end
+        if accepted then log("requested the Nuketown save, slot "..SAVE_SLOT) end
+        return unpack(result,2,result.n)
+    end
     local function tagged_dispatch(original)
         return function(...)
-            if pending then return original(...) end
+            if pending or own_request then return original(...) end
             if k.savePending or k.saveDispatch or dvar_text(ENGINE_MAP)~=MAP then return original(...) end
             local mode=dvar_text(ENGINE_MODE)
-            local tag=match_save_tag(mode)
-            -- The save file keeps the stock gametype: the game reads it natively
-            -- in the menus (an unknown one left the Zombies lobby scene black).
-            if mode==CURSED_SURVIVAL or mode==SURVIVAL then return checkpoint_dispatch(original,tag or "stock",...) end
-            if not tag then return original(...) end
-            local previous=read(context_key)
-            -- A fresh or resumed match has the native mode until the save
-            -- is requested. Leave other maps' tags outside our ownership.
-            if previous~=tag and (previous~=mode or not write_context(tag)) then
-                return k.saveError("The Nuketown save identity could not be prepared.")
+            if match_save_tag(mode) then return own_dispatch(original,mode,...) end
+            -- Every start sets Paradox Junction's own slot. If ours is set here,
+            -- it is not certain whose match this is: neither save may be
+            -- written over.
+            if read(file_key)==SAVE_SLOT then
+                return k.saveError("The Paradox Junction save could not be prepared. The match has not been ended.")
             end
-            local restore_drops=stage_drop_checkpoint(tag)
-            local result=pack(pcall(original,...))
-            if not (k.savePending or (result[1] and result[2]==true)) then
-                if read(context_key)==tag then write_context(previous) end
-                if restore_drops then restore_drops() end
-            end
-            if not result[1] then error(result[2],0) end
-            return unpack(result,2,result.n)
+            if mode==CURSED_SURVIVAL or mode==SURVIVAL then return checkpoint_dispatch(original,"stock",...) end
+            return original(...)
         end
     end
     hook(k,"dispatchSave",tagged_dispatch)
@@ -1613,17 +1665,46 @@ local function install_save_hooks()
         return tag
     end
 
+    -- Our own row. Kronos checks a row's mode against Paradox Junction's file
+    -- before it selects or starts it; ours always says what that check reads.
+    local own_row
+    local function own_save_row(tag)
+        if own_row and own_row.own_tag==tag then return own_row end
+        local launcher=rawget(G,"LUMEN_ZM_LOCAL_START")
+        local resolve=type(launcher)=="table" and launcher.resolveSavedGame
+        if type(resolve)~="function" then return nil end
+        local saved=SAVE_IDENTITIES[tag]
+        local ok,record=pcall(resolve,MAP,saved.mode)
+        if not ok or type(record)~="table" then return nil end
+        record=copy(record);record.label=saved.label
+        own_row=setmetatable({map=MAP,record=record,label=TITLE.." - "..saved.label,own_save=SAVE_SLOT,own_tag=tag},{
+            __index=function(_,key)
+                if key~="gt" then return nil end
+                local ok,value=pcall(rawget(dvars,get_key),slot_key)
+                return ok and tostring(value) or saved.mode
+            end})
+        return own_row
+    end
     local listed=setmetatable({},{__mode="k"})
     hook(k,"savedEntries",function(original)
         return function(...)
-            local rows=original(...)
+            listing=true
+            local result=pack(pcall(original,...))
+            listing=false
+            if not result[1] then error(result[2],0) end
+            local rows=result[2]
             local tag=slot_tag()
             local saved=identity(tag)
+            local own_tag,_,_,own_text=own_save()
+            local own=own_tag and type(rows)=="table" and in_frontend()==true and own_save_row(own_tag)
+            local at=1
             for index,entry in ipairs(rows) do
-                if entry.map==MAP then
+                if entry.map==MAP then at=index+1 end
+                -- A row with a save file of its own is not the shared save.
+                if entry.map==MAP and entry.own_save==nil then
                     if saved and saved.mode==entry.gt then
                         local named=copy(entry)
-                        named.label=TITLE.." - "..saved.label
+                        named.label=TITLE.." - "..saved.label..(own and " (old save)" or "")
                         named.record=copy(entry.record)
                         named.record.label=saved.label
                         -- Artwork stays Kronos's stock Nuked art for this map.
@@ -1633,17 +1714,89 @@ local function install_save_hooks()
                     listed[entry]=saved and tag or false
                 end
             end
+            if own then
+                table.insert(rows,at,own)
+                if not A.save_listed then
+                    A.save_listed=true
+                    -- Last in Kronos' list, which is cut from the front when full.
+                    save_value(SAVE_SLOT,own_text)
+                    log("the Nuketown save is listed as "..own.label)
+                end
+            end
             return rows
         end
     end)
+    -- Pre-Nuked up to 1.1 renames every row of this map while it knows a save
+    -- of its own. The menu gets ours back as it is.
+    if type((slot(k,"prepareRetailSaves")))=="function" then
+        hook(k,"prepareRetailSaves",function(original)
+            return function(...)
+                local list=k.savedEntries
+                k.savedEntries=function(...)
+                    local rows=list(...)
+                    for index,entry in ipairs(rows) do
+                        if entry.own_save==SAVE_SLOT and own_row then rows[index]=own_row end
+                    end
+                    return rows
+                end
+                local result=pack(pcall(original,...))
+                k.savedEntries=list
+                if not result[1] then error(result[2],0) end
+                return unpack(result,2,result.n)
+            end
+        end)
+    end
+    -- When Kronos fills the list again it looks for the row that was selected
+    -- by map and mode, which the saves of this map share.
+    if type((slot(k,"selectRetailSave")))=="function" then
+        local selected={}
+        hook(k,"selectRetailSave",function(original)
+            return function(controller,index,...)
+                local screen=k.retailSaveHooks
+                local rows=type(screen)=="table" and type(screen.rows)=="table" and screen.rows[controller]
+                local row=type(rows)=="table" and rows[index]
+                if row and row.map==MAP and screen.preparing and selected[controller]~=nil then
+                    for other,entry in ipairs(rows) do
+                        if entry.map==MAP and (entry.own_save or false)==selected[controller] then index=other;row=entry end
+                    end
+                end
+                local result=pack(original(controller,index,...))
+                if result[1]==true and row then
+                    if row.map==MAP then selected[controller]=row.own_save or false else selected[controller]=nil end
+                end
+                return unpack(result,1,result.n)
+            end
+        end)
+    end
+    -- The same older Pre-Nuked adds its own location to the launch command of
+    -- any saved match of this map. The command that starts is the one made here.
+    if type((slot(k,"tickNativeResume")))=="function" then
+        hook(k,"tickNativeResume",function(original)
+            return function(request,...)
+                if type(request)=="table" and request.nuketown_own and request.command~=request.nuketown_own then
+                    log("launch command of the saved Nuketown match set again")
+                    request.command,request.pre_nuked=request.nuketown_own,nil
+                end
+                return original(request,...)
+            end
+        end)
+    end
     hook(k,"resumeEntry",function(original)
         return function(entry,...)
             if type(entry)~="table" or entry.map~=MAP then return original(entry,...) end
-            local tag=slot_tag()
-            local saved=identity(tag)
-            if (saved and (saved.mode~=entry.gt or listed[entry]~=tag))
-                or (not saved and listed[entry]) then
-                return k.saveError("The shared Paradox Junction save changed. Reopen Continue Saved Game.")
+            local tag,saved
+            local own=entry.own_save==SAVE_SLOT and entry.own_tag
+            if own then
+                if own_save()~=own then
+                    return k.saveError("This saved-game entry changed. Open Continue Saved Game again.")
+                end
+                tag,saved=own,SAVE_IDENTITIES[own]
+            elseif entry.own_save==nil then
+                tag=slot_tag();saved=identity(tag)
+                if (saved and (saved.mode~=entry.gt or listed[entry]~=tag))
+                    or (not saved and listed[entry]) then
+                    return k.saveError("The shared Paradox Junction save changed. Reopen Continue Saved Game.")
+                end
             end
             if tag=="nuketown_mayhem" then
                 local csm=rawget(G,"CSM_MAYHEM_P1")
@@ -1651,7 +1804,14 @@ local function install_save_hooks()
                     return k.saveError("The Mr. Peeks Mayhem checkpoint helper is unavailable.")
                 end
             end
-            local result=pack(original(entry,...))
+            if own then
+                entry={map=MAP,gt=saved.mode,record=entry.record,label=entry.label}
+                resuming=saved.mode
+            end
+            local result=pack(pcall(original,entry,...))
+            resuming=nil
+            if not result[1] then error(result[2],0) end
+            result=pack(unpack(result,2,result.n))
             local request=k.nativeResume
             if result[1]~=true or not request or request.map~=MAP or request.gt~=entry.gt then
                 return unpack(result,1,result.n)
@@ -1666,7 +1826,7 @@ local function install_save_hooks()
             end
             local enabled=saved and "1" or "0"
             if saved then
-                local encoded=saved_value(DROP_SAVE)
+                local encoded=saved_value(own and SAVE_SLOT or DROP_SAVE)
                 local owner,checkpoint,options=(encoded or ""):match("^([%w_]+):([^:]+):?(.*)$")
                 if owner~=tag then checkpoint,options=nil,nil end
                 checkpoint=drop_checkpoint(checkpoint) or "v1_0"
@@ -1688,9 +1848,17 @@ local function install_save_hooks()
                 if resume then
                     request.command=request.command:gsub("xpartygo$","set "..resume.console_key.." "..checkpoint..";xpartygo")
                 end
+                if own then
+                    request.nuketown_own=request.command
+                    -- The match reads the slot when it loads, so ours goes in now.
+                    if not write_file_slot(SAVE_SLOT) then
+                        k.cancelNativeResume(request,"The Nuketown saved launch command is unavailable.",true)
+                        return false
+                    end
+                end
                 request.nuketown=true
                 set_dvar("nd_drop_popup",popup)
-                log("resuming "..TITLE.." in "..saved.label)
+                log("resuming "..TITLE.." in "..saved.label..", slot "..(own and SAVE_SLOT or MAP))
             else
                 request.command=prefix.."set "..flag.console_key.." 0;xpartygo"
             end

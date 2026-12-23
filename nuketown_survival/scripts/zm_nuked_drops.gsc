@@ -53,7 +53,7 @@ autoexec register_nuked_drops()
         fizz = find_ruined_marker( "zm_sat_mantis_perk_machine_choice_instance", ( 53576.3, -31524.8, -124 ) );
         if ( !isdefined( pap ) && !isdefined( fizz ) )
         {
-            note( "version", "1.2" );
+            note( "version", "1.3" );
             note( "status", "skipped_missing_map_markers" );
             save();
             return;
@@ -69,7 +69,7 @@ autoexec register_nuked_drops()
     // restores it to 0 before any other start.
     if ( getdvar( @"nd_nuketown", "0" ) != "1" )
     {
-        note( "version", "1.2" );
+        note( "version", "1.3" );
         note( "status", "skipped_not_nuketown" );
         save();
         return;
@@ -92,7 +92,7 @@ autoexec register_nuked_drops()
     level.nd_drop_popup = getdvar( @"nd_drop_popup", "1" ) != "0";
     gums_disabled = getdvarint( @"hash_294f374ff45e6632", 0 ) != 0;
     setdvar( @"nd_match_options", ( level.nd_drop_popup ? "1" : "0" ) + ( gums_disabled ? "0" : "1" ) );
-    note( "version", "1.2" );
+    note( "version", "1.3" );
     note( "drop_interval_rounds", 2 );
     note( "drop_popup", level.nd_drop_popup );
     note( "gobblegums_disabled", gums_disabled );

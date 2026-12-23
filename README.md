@@ -6,7 +6,7 @@ Start in the ruined neighborhood and watch the sky. Perk machines, the Arsenal, 
 
 ## Download
 
-Get **Nuketown-1.2.zip** from [Releases](https://github.com/DellxCell/Nuketown/releases/latest) and follow the [install steps](#install).
+Install it from the **Kronos Workshop**, or get **Nuketown-1.3.zip** from [Releases](https://github.com/DellxCell/Nuketown/releases/latest) and follow the [install steps](#install).
 
 Choose **Nuketown** in **Zombies → Survival** or **Cursed Survival**, in Solo or Squads. For **Mr. Peeks Mayhem**, select Nuketown in Cursed Survival and equip the Mr. Peeks relic.
 
@@ -18,7 +18,7 @@ Choose **Nuketown** in **Zombies → Survival** or **Cursed Survival**, in Solo 
 - **Past Mystery Box.** The wooden Mystery Box from the past timeline stands on its table at each Nuketown Box spot from the start of the match.
 - **Sundergat workbench.** The truck door costs 5,000 Essence.
 - **Custom loading screen.** The match opens with comic artwork.
-- **Solo Save & Quit.** Resume through the game's Continue Saved Game menu.
+- **[Save & Quit](#save--quit).** In Solo. Nuketown has its own save, and the machines that have landed come back with it.
 
 ## Confirm Loadout options
 
@@ -44,6 +44,11 @@ Choose Nuketown and open **Confirm Loadout**. Both switches appear beside **In-G
 
 ## What's new
 
+**1.3**
+
+- Nuketown has its own save. Saving Nuketown no longer replaces your regular Paradox Junction or Pre-Nuked save, and they no longer replace it.
+- Using Save & Quit before the first round is over now tells you to finish the round, instead of making an empty save.
+
 **1.2**
 
 - The weapon now rises out of the past Mystery Box at the past Box's height. In 1.1 it could float high above the Box, at the future Box's height.
@@ -67,18 +72,26 @@ Choose Nuketown and open **Confirm Loadout**. Both switches appear beside **In-G
 
 ## Install
 
-1. Download **Nuketown-1.2.zip** from [Releases](https://github.com/DellxCell/Nuketown/releases/latest).
+**From the Kronos Workshop:** find Nuketown and install it. If you already have it, press **UPDATE** when 1.3 shows up.
+
+**By hand:**
+
+1. Download **Nuketown-1.3.zip** from [Releases](https://github.com/DellxCell/Nuketown/releases/latest).
 2. Close Black Ops 7 and KronosLauncher.
-3. Extract the ZIP into `C:\Kronos\cod25\kronos\mods`. You should see `mods\nuketown_survival\mod.json` alongside the `images`, `lua`, and `scripts` folders inside `nuketown_survival`.
-4. Enable **Nuketown** in Kronos and launch Zombies.
+3. If you're updating, delete the old `C:\Kronos\cod25\kronos\mods\nuketown_survival` folder first. Your saves aren't in it.
+4. Extract the ZIP into `C:\Kronos\cod25\kronos\mods`. You should see `mods\nuketown_survival\mod.json` alongside the `images`, `lua`, and `scripts` folders inside `nuketown_survival`.
+5. Enable **Nuketown** in Kronos and launch Zombies.
 
 Use the ZIP for manual installation. The individual files and `entry.json` in the release are for the Kronos Workshop.
 
 ## Save & Quit
 
-Nuketown and Paradox Junction share a native save slot. Saving a new game in that slot replaces the previous save. An older untagged save keeps its native Paradox Junction identity.
+Save a Solo match from the pause menu and pick it up later, even after restarting the game. **Continue Saved Game** shows it as Nuketown. **Resume** brings back the mode, the machines that have landed, and the Drop HUD and GobbleGums choices of that match.
 
-For a legacy Pre-Nuked save, keep the old companion installed until you've resumed and re-saved using Pre-Nuked 0.3.61 or later.
+- **Nuketown has its own save.** Regular Paradox Junction and Pre-Nuked keep theirs, and none of them replaces another. If you play Pre-Nuked too, update it to 1.2.
+- **Finish your first round before you save.** The game saves at the end of each round.
+- **Keep the mod on** to see your Nuketown save.
+- **Have a save from 1.2 or older?** It still shows up and resumes. When you save that match again, it moves to Nuketown's own save. The old one stays in the list as "(old save)" until a regular Paradox Junction save replaces it.
 
 ## Known issues
 
